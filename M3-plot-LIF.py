@@ -17,9 +17,7 @@ t = np.arange(T)
 u_t = 0
 reset = 0
 for i in range(0, T):
-    u_t = beta * u_t + const_input - re
-
-    set * theta
+    u_t = beta * u_t + const_input - reset * theta
     reset = 0 if u_t <= theta else 1
     mem_pot.append(u_t)
     spike.append(reset)
