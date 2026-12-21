@@ -65,4 +65,10 @@ plt.tight_layout()
 first_spiking = currents[np.argmax(np.array(counts) > 0)]
 print(f"Predicted threshold current: {i_threshold:.3f}, first current that spikes: {first_spiking:.3f}")
 
+
+import os
+os.makedirs("results", exist_ok=True)
+fig.savefig("results/lif_trace.png", dpi=150, bbox_inches="tight")
+fig2.savefig("results/lif_current_sweep.png", dpi=150, bbox_inches="tight")
+
 plt.show()
