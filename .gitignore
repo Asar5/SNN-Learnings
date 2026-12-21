@@ -1,0 +1,34 @@
+# MNIST data set folder
+data/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# IDE settings
+.idea/
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints and weights (large)
+*.pt
+*.pth
+*.ckpt
+
+# Training logs
+runs/
+wandb/
+logs/
+
+# Datasets
+data/
+
+# Secrets
+.env
