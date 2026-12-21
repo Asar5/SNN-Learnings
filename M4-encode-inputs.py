@@ -1,3 +1,4 @@
+
 import numpy as np
 
 t = 200
@@ -39,7 +40,7 @@ def delta_decode(encoded_dict):
             reference = reference + threshold
         elif val < 0:
             decoded.update({key: reference - threshold})
-            reference = val
+            reference = reference - threshold
         else:
             decoded.update({key: reference})
 
@@ -50,17 +51,20 @@ def population_encode(i_in):
     encoded = {}
     for value in i_in:
         strength = np.exp(-(value - centres)**2 / (2 * sigma**2))
-        encoded.update({value: (np.random.rand(10, T) < strength[:, None]).astype(int)})
+        encoded.update({value: (np.random.rand(population, T) < strength[:, None]).astype(int)})
     return encoded
 
 def population_decode(i_in, encoded_dict):
+    # centre-of-mass decoding: average of the neurons' preferred values,
+    # weighted by how many times each one spiked
     decoded = {}
     centres = np.linspace(round(min(i_in)), round(max(i_in)), population)
     for key, val in encoded_dict.items():
-        row_sums = val.sum(axis=1)
-        max_indices = np.argwhere(row_sums == row_sums.max()).flatten().tolist()
-        max_values  = centres[max_indices]
-        decoded.update({key: np.mean(max_values)})
+        counts = val.sum(axis=1)
+        if counts.sum() == 0:
+            decoded.update({key: np.nan})  # no spikes in the window: nothing to decode
+        else:
+            decoded.update({key: np.sum(counts * centres) / counts.sum()})
     return decoded
 
 def encode(i_in, method):

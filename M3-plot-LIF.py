@@ -1,26 +1,34 @@
 import numpy as np
 import matplotlib.pyplot as plt
 
-# In NumPy, simulate one LIF neuron for 200 steps with constant input.
-# Plot U and the spikes. Then sweep input current from 0 to 0.6 and plot
-# spike count against current. Confirm the threshold current I = θ(1−β).
-# It takes about 20 lines and is worth doing before you touch any library.
+# One LIF neuron in NumPy:
+#   1. 200 steps with constant input: plot membrane potential U and spikes.
+#   2. Sweep the input current and plot spike count against current, to
+#      confirm the threshold current I = theta * (1 - beta).
 
 T = 200
 const_input = 0.81
 beta = 0.2
 theta = 1.0
-mem_pot = []
-spike = []
+
+
+def simulate_lif(current, beta=beta, theta=theta, T=T):
+    # U(t + 1) = beta * U(t) + current - reset * theta
+    mem_pot = []
+    spike = []
+    u_t = 0
+    reset = 0
+    for i in range(0, T):
+        u_t = beta * u_t + current - reset * theta
+        reset = 0 if u_t <= theta else 1
+        mem_pot.append(u_t)
+        spike.append(reset)
+    return mem_pot, spike
+
+
+# 1. Single run with constant input
 t = np.arange(T)
-# U(t + 1) = beta * U(t) + const_input - reset * theta
-u_t = 0
-reset = 0
-for i in range(0, T):
-    u_t = beta * u_t + const_input - reset * theta
-    reset = 0 if u_t <= theta else 1
-    mem_pot.append(u_t)
-    spike.append(reset)
+mem_pot, spike = simulate_lif(const_input)
 num_spikes = spike.count(1)
 
 fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(10, 5), sharex=True, gridspec_kw={'height_ratios': [3, 1]})
@@ -38,4 +46,23 @@ ax2.set_xlabel("time_step")
 
 fig.suptitle(f"LIF neuron: {num_spikes} spikes in {T} steps")
 plt.tight_layout()
+
+# 2. Sweep input current. With beta = 0.2 the threshold current is 0.8,
+#    so the sweep runs to 1.0 to show where spiking starts.
+currents = np.linspace(0, 1.0, 201)
+counts = [simulate_lif(c)[1].count(1) for c in currents]
+i_threshold = theta * (1 - beta)
+
+fig2, ax = plt.subplots(figsize=(8, 4))
+ax.plot(currents, counts)
+ax.axvline(i_threshold, color='k', linestyle='--', label=f"θ(1−β) = {i_threshold:.2f}")
+ax.set_xlabel("input current")
+ax.set_ylabel(f"spikes in {T} steps")
+ax.set_title("Spike count vs input current")
+ax.legend(loc='upper left')
+plt.tight_layout()
+
+first_spiking = currents[np.argmax(np.array(counts) > 0)]
+print(f"Predicted threshold current: {i_threshold:.3f}, first current that spikes: {first_spiking:.3f}")
+
 plt.show()
